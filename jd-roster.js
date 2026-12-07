@@ -70,7 +70,9 @@
 
   async function sdk(cfg){
     var mods = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
-    var app = mods[0].getApps().find(function(a){ return a.name === 'attend'; }) || mods[0].initializeApp(cfg, 'attend');
+    var ex = mods[0].getApps().find(function(a){ return a.name === 'attend'; });
+    var nm = ex && ex.options.projectId !== cfg.projectId ? 'attend-' + cfg.projectId : 'attend';   // 연결 코드를 바꿨을 때만 새로 연결
+    var app = mods[0].getApps().find(function(a){ return a.name === nm; }) || mods[0].initializeApp(cfg, nm);
     au = mods[1]; fs = mods[2];
     auth = au.getAuth(app); db = fs.getFirestore(app);
   }
@@ -104,9 +106,11 @@
     var cfg = parseCode(code) || cfgOf();
     if (!cfg) throw new Error('연결 코드를 확인해 주세요 (JD1- 로 시작)');
     if (parseCode(code)) lsSet(CFG, JSON.stringify(cfg));
-    if (!auth){ starting = null; await sdk(cfg); start(); }
+    if (!auth || auth.app.options.projectId !== cfg.projectId){ if (unsub){ unsub(); unsub = null; } starting = null; await sdk(cfg); start(); }
     await au.signInWithEmailAndPassword(auth, email, pw);
   }
+
+  async function logout(){ try { if (au && auth) await au.signOut(auth); } catch(e){} who = ''; if (unsub){ unsub(); unsub = null; } setState(list ? 'cache' : 'login'); }
 
   async function write(id, data){
     if (!db || !auth || !auth.currentUser) throw new Error('출결 앱 연결이 필요해요');
@@ -137,23 +141,25 @@
     if (target) target.appendChild(el);
     return el;
   }
-  function sheet(){
+  function esc(t){ return String(t || '').replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sheet(askCode){
     if (document.getElementById('jdr-sheet')) return;
-    var hasCfg = !!cfgOf(), live = state === 'live';
+    var hasCfg = !!cfgOf() && askCode !== true, live = state === 'live';
     var o = document.createElement('div'); o.id = 'jdr-sheet';
     o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     var inp = 'width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px 12px;border:1px solid #cfd6e2;border-radius:10px;font-size:15px;color:#111;background:#fff';
     o.innerHTML = '<div style="background:#fff;color:#111;border-radius:16px;max-width:380px;width:100%;padding:20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35)">' +
-      '<div style="font-weight:800;font-size:17px;margin-bottom:4px">출결 앱 명단 연결</div>' +
+      '<div style="font-weight:800;font-size:17px;margin-bottom:4px">출결 서버 로그인</div>' +
       '<div style="font-size:13px;color:#5a6478;margin-bottom:12px;line-height:1.5">출결 앱의 원생 명단을 그대로 따라가요. 퇴관한 원생은 다음 달부터 빠지고, 띠 · 줄넘기 급은 어디서 고쳐도 같이 바뀌어요.' +
-      (live ? '<br><b style="color:#17643a">지금 연결돼 있어요 (' + (who || '') + ')</b>' : '') + '</div>' +
+      (live ? '<br><b style="color:#17643a">' + esc(who || '') + ' 로그인됨</b>' : '<br>PC 출결에 로그인하는 계정 그대로 넣어요.') + '</div>' +
+      (live || !hasCfg ? '' : '<div style="font-size:12px;margin:-4px 0 10px"><a href="#" id="jdr-recode" style="color:#5a6478">연결 코드 다시 넣기</a></div>') +
       (live ? '' :
         (hasCfg ? '' : '<label style="font-size:12px;font-weight:700;color:#33405a">연결 코드</label><input id="jdr-code" placeholder="JD1-…" style="' + inp + '">') +
         '<label style="font-size:12px;font-weight:700;color:#33405a">도장 계정 이메일</label><input id="jdr-em" type="email" autocomplete="username" style="' + inp + '">' +
         '<label style="font-size:12px;font-weight:700;color:#33405a">비밀번호</label><input id="jdr-pw" type="password" autocomplete="current-password" style="' + inp + '">') +
       '<div id="jdr-msg" style="min-height:18px;font-size:13px;color:#b42318;margin-bottom:8px"></div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end">' +
-      (live ? '<button id="jdr-out" style="border:1px solid #cfd6e2;background:#fff;color:#33405a;border-radius:10px;padding:10px 14px;font-weight:700">로그아웃</button>' : '') +
+      (live ? '<button id="jdr-sw" style="border:1px solid #cfd6e2;background:#fff;color:#33405a;border-radius:10px;padding:10px 14px;font-weight:700">다른 계정으로</button><button id="jdr-out" style="border:1px solid #cfd6e2;background:#fff;color:#b42318;border-radius:10px;padding:10px 14px;font-weight:700">로그아웃</button>' : '') +
       '<button id="jdr-x" style="border:1px solid #cfd6e2;background:#fff;color:#33405a;border-radius:10px;padding:10px 14px;font-weight:700">닫기</button>' +
       (live ? '' : '<button id="jdr-go" style="border:0;background:#1f4fd8;color:#fff;border-radius:10px;padding:10px 16px;font-weight:800">연결</button>') +
       '</div></div>';
@@ -161,7 +167,9 @@
     var q = function(id){ return o.querySelector('#' + id); };
     q('jdr-x').onclick = function(){ o.remove(); };
     o.onclick = function(e){ if (e.target === o) o.remove(); };
-    if (q('jdr-out')) q('jdr-out').onclick = async function(){ try { await au.signOut(auth); } catch(e){} o.remove(); };
+    if (q('jdr-out')) q('jdr-out').onclick = async function(){ if (!confirm('출결 서버에서 로그아웃할까요?\n이 기기 기록은 그대로 남아요.')) return; await logout(); o.remove(); };
+    if (q('jdr-sw')) q('jdr-sw').onclick = async function(){ await logout(); o.remove(); sheet(); };
+    if (q('jdr-recode')) q('jdr-recode').onclick = function(e){ e.preventDefault(); o.remove(); sheet(true); };
     if (q('jdr-go')) q('jdr-go').onclick = async function(){
       var msg = q('jdr-msg'); msg.style.color = '#33405a'; msg.textContent = '연결 중…';
       try { await signIn(q('jdr-code') ? q('jdr-code').value : '', q('jdr-em').value.trim(), q('jdr-pw').value); msg.textContent = '연결됐어요'; setTimeout(function(){ o.remove(); }, 500); }
@@ -172,7 +180,7 @@
   window.JDR = {
     start: start,
     on: function(f){ subs.push(f); if (list) try { f(list, { state: state, who: who, month: ym(), count: list.filter(function(s){ return !s.out; }).length }); } catch(e){} start(); return function(){ subs = subs.filter(function(x){ return x !== f; }); }; },
-    get list(){ return list || []; }, get state(){ return state; },
+    get list(){ return list || []; }, get state(){ return state; }, get who(){ return who; }, logout: logout,
     active: function(){ return (list || []).filter(function(s){ return !s.out; }); },
     byName: function(n){ n = String(n || '').trim(); return (list || []).filter(function(s){ return s.name === n; }); },
     setBelt: function(id, belt){ return write(id, { belt: normBelt(belt), beltManual: true, beltAt: Date.now() }); },
