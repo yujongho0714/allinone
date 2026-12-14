@@ -30,7 +30,8 @@ window.JD_APPS = [
   // 심사 · 띠
   { sec: 'exam', name: '승급심사', icon: 'exam', bg: '#7c3aed', url: GH + 'Simsa/', desc: '일반 · 국기원 심사 · 명예의 전당' },
   { sec: 'exam', name: '심사 발표', icon: 'medal', bg: '#6d28d9', url: GH + 'simsa222/', desc: '승급심사 결과 발표' },
-  { sec: 'exam', name: '띠 체크', icon: 'belt', bg: '#1f2937', url: GH + 'Simsa/#belt', desc: '지급 여부 · 현재 띠 · 엑셀' },
+  { sec: 'exam', name: '띠 체크', icon: 'belt', bg: '#1f2937', url: GH + 'Simsa/#belt', desc: '달별 띠 지급 · 누구에게 몇 개 · 엑셀' },
+  { sec: 'exam', name: '심사 기록', icon: 'exam', bg: '#4338ca', url: GH + 'movie/exams/', desc: '1~12월 태권도 · 줄넘기 합격 · 안 본 아이' },
   { sec: 'exam', name: '심사 영상 촬영', icon: 'cam', bg: '#be185d', pkg: 'kr.jungdo.video', install: 'https://github.com/yujongho0714/movie/releases/latest', desc: '찍고 이름으로 저장 · 카톡 전송' },
   // 수련 · 교육
   { sec: 'edu', name: '월간 수련계획표', icon: 'cal', bg: '#0d9488', url: GH + 'plan/', desc: '달력 만들기 · 인쇄' },
