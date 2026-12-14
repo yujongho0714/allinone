@@ -54,7 +54,8 @@
       var left = x.status === 'LEFT', lm = String(x.leftMonth || '');
       L.push({ id: id, name: nm, grade: gradeOf(x), belt: normBelt(x.belt), jump: String(x.jumpGrade || '').trim(),
         status: left ? 'LEFT' : 'ACTIVE', leftMonth: lm, out: left && (!lm || lm < mk),
-        phones: Array.isArray(x.phones) ? x.phones.map(function(p){ return String(p || '').replace(/\D/g, ''); }).filter(Boolean) : [] });
+        phones: Array.isArray(x.phones) ? x.phones.map(function(p){ return String(p || '').replace(/\D/g, ''); }).filter(Boolean) : [],
+        exams: (x.exams && typeof x.exams === 'object') ? x.exams : {} });   // 12/14 달별 심사 기록 (심사 기록 화면 · 심사발표)
     });
     L.sort(function(a, b){ return a.name.localeCompare(b.name, 'ko'); });
     return L;
