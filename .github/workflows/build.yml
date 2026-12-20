@@ -23,7 +23,20 @@ jobs:
           gradle-version: 8.7
       # 앱 안에 들어가는 홈 화면(인터넷 없을 때용)은 웹 홈과 같은 파일
       - run: mkdir -p android/app/src/main/assets && cp index.html apps.js android/app/src/main/assets/
+      # 새 서명 키 풀기 (KEYSTORE_PASSWORD 가 등록돼 있을 때만)
+      - name: Unlock signing key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_PASSWORD" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/app/jungdo-release.jks.enc -out android/app/jungdo-release.jks -pass env:KEYSTORE_PASSWORD
+            echo "new key"
+          else
+            echo "KEYSTORE_PASSWORD 없음 - 예전 키로 빌드"
+          fi
       - run: gradle -p android assembleDebug --no-daemon
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk jungdo-allinone.apk
       - run: gh release create v${{ github.run_number }} jungdo-allinone.apk --title "정도 올인원 v${{ github.run_number }}" --notes "폰·태블릿용 정도 올인원 앱"
         env:
