@@ -18,22 +18,14 @@ android {
     // 매번 같은 서명 → 새 버전이 기존 앱 위에 바로 업데이트
     // 새 서명 키: 저장소에는 잠긴 파일(jungdo-release.jks.enc)만 있고,
     // 빌드할 때 GitHub Secrets 의 KEYSTORE_PASSWORD 로 풀어서 씀.
-    // 비밀번호가 아직 등록 안 됐으면 예전 키로 빌드(앱이 멈추지 않게).
-    val releaseKey = file("jungdo-release.jks")
-    val releasePw = System.getenv("KEYSTORE_PASSWORD")
+    // 예전 공개 키(jungdo-debug.keystore)는 2026-12-20에 지움.
+    val releasePw = System.getenv("KEYSTORE_PASSWORD") ?: ""
     signingConfigs {
         getByName("debug") {
-            if (releaseKey.exists() && !releasePw.isNullOrEmpty()) {
-                storeFile = releaseKey
-                storePassword = releasePw
-                keyAlias = "jungdo"
-                keyPassword = releasePw
-            } else {
-                storeFile = file("jungdo-debug.keystore")
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
-            }
+            storeFile = file("jungdo-release.jks")
+            storePassword = releasePw
+            keyAlias = "jungdo"
+            keyPassword = releasePw
         }
     }
     compileOptions {
