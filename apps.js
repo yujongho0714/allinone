@@ -22,6 +22,7 @@ window.JD_APPS = [
   { sec: 'admin', name: '차량 · 결석 신청', icon: 'bus', bg: '#b45309', url: GH + 'check/bus-list.html', desc: '날짜별 차량운행표 · 결석 인정 · 특강 접수' },
   { sec: 'admin', name: '영상함 관리', icon: 'video', bg: '#1d4ed8', url: GH + 'movie/vault/admin.html', desc: '학부모 계정 맞추기 · 영상 올리기 · 지우기' },
   { sec: 'admin', name: '홈페이지 관리', icon: 'pc', bg: '#1e3a8a', url: GH + 'jungdo/?admin=1&b=2', desc: '사진 · 영상 · 글 올리기 · 관리자 로그인' },
+  { sec: 'admin', name: '출근 · 퇴근', icon: 'att', bg: '#0e1a33', url: GH + 'check/staff.html', desc: '폰에서 바로 출근 · 퇴근 · 이달 근무 시간' },
   // 회원 전용 (학부모)
   { sec: 'member', name: '학부모 홈', icon: 'ppl', bg: '#334155', url: GH + 'check/bus-apply.html', desc: '차량 · 픽업 · 결석 · 특강 신청' },
   { sec: 'member', name: '학부모 영상함', icon: 'cam', bg: '#2563eb', url: GH + 'movie/vault/', desc: '우리 아이 영상 보기' },
