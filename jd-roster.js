@@ -111,7 +111,8 @@
     await au.signInWithEmailAndPassword(auth, email, pw);
   }
 
-  async function logout(){ try { if (au && auth) await au.signOut(auth); } catch(e){} who = ''; if (unsub){ unsub(); unsub = null; } setState(list ? 'cache' : 'login'); }
+  /* 12/23 로그아웃하면 이 기기에 저장해 둔 이름 · 전화번호도 같이 지워요 */
+  async function logout(){ if (unsub){ unsub(); unsub = null; } try { if (au && auth) await au.signOut(auth); } catch(e){} who = ''; list = null; try { localStorage.removeItem(CACHE); } catch(e){} setState('login'); }
 
   async function write(id, data){
     if (!db || !auth || !auth.currentUser) throw new Error('출결 앱 연결이 필요해요');
@@ -168,7 +169,7 @@
     var q = function(id){ return o.querySelector('#' + id); };
     q('jdr-x').onclick = function(){ o.remove(); };
     o.onclick = function(e){ if (e.target === o) o.remove(); };
-    if (q('jdr-out')) q('jdr-out').onclick = async function(){ if (!confirm('출결 서버에서 로그아웃할까요?\n이 기기 기록은 그대로 남아요.')) return; await logout(); o.remove(); };
+    if (q('jdr-out')) q('jdr-out').onclick = async function(){ if (!confirm('출결 서버에서 로그아웃할까요?\n이 기기에 저장된 원생 이름과 전화번호는 지워져요.')) return; await logout(); o.remove(); };
     if (q('jdr-sw')) q('jdr-sw').onclick = async function(){ await logout(); o.remove(); sheet(); };
     if (q('jdr-recode')) q('jdr-recode').onclick = function(e){ e.preventDefault(); o.remove(); sheet(true); };
     if (q('jdr-go')) q('jdr-go').onclick = async function(){
