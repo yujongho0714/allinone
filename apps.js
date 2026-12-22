@@ -6,7 +6,7 @@
  *  icon   : 아래 ICONS 이름 · bg: 아이콘 바탕색 · desc: 한 줄 설명
  */
 window.JD_SECTIONS = [
-  { id: 'admin', title: '관리자 전용', desc: '학부모 신청 확인 · 영상함 관리' },
+  { id: 'admin', title: '관리자 전용', desc: '학부모 신청 · 영상함 · 홈페이지 관리' },
   { id: 'member', title: '회원 전용', desc: '학부모가 보는 화면 · 홈페이지' },
   { id: 'ops', title: '도장 운영', desc: '출결 · 수련생 · 연락' },
   { id: 'money', title: '수련비', desc: '원비 · 미납 · 결석 차감' },
@@ -21,6 +21,7 @@ window.JD_APPS = [
   // 관리자 전용 (원장)
   { sec: 'admin', name: '차량 · 결석 신청', icon: 'bus', bg: '#b45309', url: GH + 'check/bus-list.html', desc: '날짜별 차량운행표 · 결석 인정 · 특강 접수' },
   { sec: 'admin', name: '영상함 관리', icon: 'video', bg: '#1d4ed8', url: GH + 'movie/vault/admin.html', desc: '학부모 계정 맞추기 · 영상 올리기 · 지우기' },
+  { sec: 'admin', name: '홈페이지 관리', icon: 'pc', bg: '#1e3a8a', url: GH + 'jungdo/?admin=1&b=2', desc: '사진 · 영상 · 글 올리기 · 관리자 로그인' },
   // 회원 전용 (학부모)
   { sec: 'member', name: '학부모 홈', icon: 'ppl', bg: '#334155', url: GH + 'check/bus-apply.html', desc: '차량 · 픽업 · 결석 · 특강 신청' },
   { sec: 'member', name: '학부모 영상함', icon: 'cam', bg: '#2563eb', url: GH + 'movie/vault/', desc: '우리 아이 영상 보기' },
