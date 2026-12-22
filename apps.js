@@ -6,6 +6,8 @@
  *  icon   : 아래 ICONS 이름 · bg: 아이콘 바탕색 · desc: 한 줄 설명
  */
 window.JD_SECTIONS = [
+  { id: 'admin', title: '관리자 전용', desc: '학부모 신청 확인 · 영상함 관리' },
+  { id: 'member', title: '회원 전용', desc: '학부모가 보는 화면 · 홈페이지' },
   { id: 'ops', title: '도장 운영', desc: '출결 · 수련생 · 연락' },
   { id: 'money', title: '수련비', desc: '원비 · 미납 · 결석 차감' },
   { id: 'exam', title: '심사 · 띠', desc: '승급 · 국기원 · 명예의 전당' },
@@ -16,6 +18,13 @@ window.JD_SECTIONS = [
 
 const GH = 'https://yujongho0714.github.io/';
 window.JD_APPS = [
+  // 관리자 전용 (원장)
+  { sec: 'admin', name: '차량 · 결석 신청', icon: 'bus', bg: '#b45309', url: GH + 'check/bus-list.html', desc: '날짜별 차량운행표 · 결석 인정 · 특강 접수' },
+  { sec: 'admin', name: '영상함 관리', icon: 'video', bg: '#1d4ed8', url: GH + 'movie/vault/admin.html', desc: '학부모 계정 맞추기 · 영상 올리기 · 지우기' },
+  // 회원 전용 (학부모)
+  { sec: 'member', name: '학부모 홈', icon: 'ppl', bg: '#334155', url: GH + 'check/bus-apply.html', desc: '차량 · 픽업 · 결석 · 특강 신청' },
+  { sec: 'member', name: '학부모 영상함', icon: 'cam', bg: '#2563eb', url: GH + 'movie/vault/', desc: '우리 아이 영상 보기' },
+  { sec: 'member', name: '도장 홈페이지', icon: 'pc', bg: '#1e3a8a', url: GH + 'jungdo/', desc: '1·3관 · 2관 소개 · 수업 사진 · 상담' },
   // 도장 운영
   { sec: 'ops', name: '출석체크', icon: 'att', bg: '#2563eb', url: GH + 'check/', pkg: 'com.jungdo.attend', install: 'https://github.com/yujongho0714/check/releases/latest', desc: 'PC 관리 · 키오스크 · 문자 폰' },
   { sec: 'ops', name: '단체문자', icon: 'sms', bg: '#16a34a', url: GH + 'check/#chat', desc: '단체방처럼 보고 한 분께 답장' },
@@ -49,6 +58,8 @@ window.JD_APPS = [
 ];
 
 window.JD_ICONS = {
+  web: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',
+  film: 'M4 5h16v14H4z M8 5v14 M16 5v14 M4 9h4 M4 15h4 M16 9h4 M16 15h4',
   att: 'M4 5h16v14H4z M8 12l3 3 5-6',
   sms: 'M4 5h12v8H8l-4 3z M10 15h6l4 3v-8h-2',
   ppl: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 19c0-3 3-5 6-5s6 2 6 5 M16 5a3 3 0 0 1 0 6 M18 14c2 .5 3 2.5 3 5',
