@@ -27,15 +27,18 @@
     var m = s.match(/^(\d+)\s*품\s*(\d+)?\s*급?$/); if (m){ var p = +m[1]; return p + '품 ' + (m[2] ? +m[2] : p * 12) + '급'; }
     return s;
   }
+  /* 12/23 도장 서버는 하나뿐이에요. 저장된 값이나 붙여넣은 코드가 다른 서버를 가리키면 쓰지 않아요 (가짜 연결 막기) */
+  var JD = { projectId: 'jungdo-attend-c2f06', apiKey: 'AIzaSyAGSpegv6NbN1oG2zWJw7a-44LhmjMnMFw', authDomain: 'jungdo-attend-c2f06.firebaseapp.com', storageBucket: 'jungdo-attend-c2f06.firebasestorage.app' };
+  function safe(c){ return c && c.projectId === JD.projectId && /^[\w-]{20,60}$/.test(String(c.apiKey || '')) ? { projectId: JD.projectId, apiKey: c.apiKey, authDomain: JD.authDomain, storageBucket: JD.storageBucket } : null; }
   function cfgOf(){
     var tries = [CFG, 'tkd_attend_cfg_v1', 'jdpc_cfg'];
-    for (var i = 0; i < tries.length; i++){ try { var c = JSON.parse(lsGet(tries[i]) || 'null'); if (c && c.apiKey && c.projectId) return c; } catch(e){} }
+    for (var i = 0; i < tries.length; i++){ try { var c = safe(JSON.parse(lsGet(tries[i]) || 'null')); if (c) return c; } catch(e){} }
     return null;
   }
   function parseCode(code){
     code = String(code || '').trim(); if (code.indexOf('JD1-') !== 0) return null;
     try { var p = atob(code.slice(4).replace(/-/g, '+').replace(/_/g, '/')).split('|');
-      return p[0] && p[1] ? { projectId: p[0], apiKey: p[1], storageBucket: p[2], authDomain: p[0] + '.firebaseapp.com' } : null; } catch(e){ return null; }
+      return safe({ projectId: p[0], apiKey: p[1] }); } catch(e){ return null; }
   }
   function emit(){
     var info = { state: state, who: who, month: ym(), count: list ? list.filter(function(s){ return !s.out; }).length : 0 };
