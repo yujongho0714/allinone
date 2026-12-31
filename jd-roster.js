@@ -11,7 +11,7 @@
   var CACHE = 'jdr_cache_v1', CFG = 'jdr_cfg';
   var lsGet = function(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } };
   var lsSet = function(k, v){ try { localStorage.setItem(k, v); } catch(e){} };
-  var subs = [], list = null, state = 'off', who = '', fs = null, db = null, auth = null, au = null, unsub = null, starting = null;
+  var subs = [], list = null, state = 'off', who = '', fs = null, db = null, ap = null, auth = null, au = null, unsub = null, starting = null;
 
   function ym(d){ d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
   function labelOf(age){ if (age <= 0) return ''; if (age <= 7) return '유치부'; if (age < 14) return (age - 7) + '학년'; return '중학생'; }
@@ -33,7 +33,7 @@
   function cfgOf(){
     var tries = [CFG, 'tkd_attend_cfg_v1', 'jdpc_cfg'];
     for (var i = 0; i < tries.length; i++){ try { var c = safe(JSON.parse(lsGet(tries[i]) || 'null')); if (c) return c; } catch(e){} }
-    return null;
+    return safe(JD);   // 12/31 처음 쓰는 브라우저도 연결 코드 없이
   }
   function parseCode(code){
     code = String(code || '').trim(); if (code.indexOf('JD1-') !== 0) return null;
@@ -77,7 +77,7 @@
     var ex = mods[0].getApps().find(function(a){ return a.name === 'attend'; });
     var nm = ex && ex.options.projectId !== cfg.projectId ? 'attend-' + cfg.projectId : 'attend';   // 연결 코드를 바꿨을 때만 새로 연결
     var app = mods[0].getApps().find(function(a){ return a.name === nm; }) || mods[0].initializeApp(cfg, nm);
-    au = mods[1]; fs = mods[2];
+    ap = mods[0]; au = mods[1]; fs = mods[2];
     auth = au.getAuth(app); db = fs.getFirestore(app);
   }
   function listen(){
@@ -93,6 +93,7 @@
       if (loadCache()) setState('cache');
       var cfg = cfgOf(); if (!cfg){ setState(list ? 'cache' : 'off'); return false; }
       try { await sdk(cfg); } catch(e){ setState(list ? 'cache' : 'error'); return false; }
+      try { await (await import('https://yujongho0714.github.io/allinone/jd-one.js')).share(ap, au, auth); } catch(e){}   // 12/31 다른 도장 앱에서 로그인했으면 이어받기
       return await new Promise(function(res){
         var first = true;
         au.onAuthStateChanged(auth, function(u){
@@ -115,7 +116,7 @@
   }
 
   /* 12/23 로그아웃하면 이 기기에 저장해 둔 이름 · 전화번호도 같이 지워요 */
-  async function logout(){ if (unsub){ unsub(); unsub = null; } try { if (au && auth) await au.signOut(auth); } catch(e){} who = ''; list = null; try { localStorage.removeItem(CACHE); } catch(e){} setState('login'); }
+  async function logout(){ try { localStorage.setItem('jd_one_out', String(Date.now())); } catch(e){} if (unsub){ unsub(); unsub = null; } try { if (au && auth) await au.signOut(auth); } catch(e){} who = ''; list = null; try { localStorage.removeItem(CACHE); } catch(e){} setState('login'); }
 
   async function write(id, data){
     if (!db || !auth || !auth.currentUser) throw new Error('출결 앱 연결이 필요해요');
